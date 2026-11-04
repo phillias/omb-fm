@@ -113,7 +113,7 @@ export async function packedPackage(name, version, cache, scope = SCOPE) {
  *  single-arch), x64 elsewhere, matching electron-builder.yml. */
 export function targetsFor(platform = process.platform, env = process.env) {
   if (platform === "darwin") return resolveCuaMacArches(env).map((arch) => ({ platform, arch }));
-  return [{ platform, arch: "x64" }];
+  return [{ platform, arch: process.arch }];
 }
 
 function requireRegularFile(file) {
