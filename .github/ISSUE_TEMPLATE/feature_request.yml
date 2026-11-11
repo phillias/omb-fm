@@ -1,39 +1,36 @@
 name: Feature request
-description: Propose an improvement or new capability
+description: Propose a new feature or improvement
 labels: [enhancement]
 body:
-  - type: checkboxes
+  - type: textarea
+    id: description
     attributes:
-      label: Before filing
-      options:
-        - label: I searched existing issues and this isn't a duplicate
-          required: true
+      label: Description
+      description: What should change, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How do we know the work is done?
+    validations:
+      required: true
   - type: dropdown
+    id: delivery
     attributes:
-      label: Area
+      label: Delivery mode
+      description: How should this work be delivered?
       options:
-        - Chat UI (src/)
-        - Harness server / API (server/)
-        - Provider drivers (new provider or driver behavior)
-        - Computer use (cloud box / local)
-        - Connected apps (Composio)
-        - Desktop shell / packaging (electron/)
-        - Docs
-        - Not sure
+        - Autonomous (ship directly)
+        - Supervised (plan for review first)
+        - Docs only
     validations:
       required: true
   - type: textarea
+    id: reversion
     attributes:
-      label: Problem
-      description: What can't you do today, or what is painful?
+      label: Reversion actions
+      description: How to roll back or mitigate if the change causes harm?
     validations:
-      required: true
-  - type: textarea
-    attributes:
-      label: Proposal
-      description: What you'd like to happen. Sketches welcome.
-    validations:
-      required: true
-  - type: textarea
-    attributes:
-      label: Alternatives considered
+      required: false
