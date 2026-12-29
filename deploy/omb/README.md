@@ -18,7 +18,7 @@ when Compose returns. Set `OMB_BUILD=1` to rebuild the image locally from the
 checkout instead.
 
 The default image is
-`ghcr.io/phillias/openmausbot-firstmate:latest`, published by the repository's
+`ghcr.io/phillias/omb-fm:latest`, published by the repository's
 GitHub Actions workflow for pushes to `main` and version tags. Local builds use
 the repository `Dockerfile` for the host architecture. Engine CLIs are not
 baked into the default image: HOST agents connect over ACP. To opt into a
