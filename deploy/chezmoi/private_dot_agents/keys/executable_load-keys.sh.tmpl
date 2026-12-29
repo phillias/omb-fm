@@ -1,0 +1,5 @@
+{{- $secretID := env "OMB_BWS_LOAD_KEYS_SECRET_ID" -}}
+{{- if eq $secretID "" -}}
+{{ fail "OMB_BWS_LOAD_KEYS_SECRET_ID must be set" }}
+{{- end -}}
+{{ (bitwardenSecrets $secretID).value }}

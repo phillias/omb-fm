@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenMausBot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/openmausbot/omb.env
+ExecStart=%h/.local/bin/openmausbot-serve.sh
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,7 +1,7 @@
-# One OpenMausBot tenant: the harness server plus Caddy for path routing.
+# One OpenMausBot tenant: the harness server plus Caddy for host and path routing.
 #
 # godoxy terminates TLS upstream (*.phillias.cc wildcard) and routes
-# omb.phillias.cc -> this container's :80 (where Caddy listens).
+# omb.phillias.cc and omb-hooks.phillias.cc -> this container's :80 (where Caddy listens).
 # Caddy runs in the server's network namespace, so it reaches the server on
 # 127.0.0.1 — the server never binds a public interface.
 #
@@ -11,9 +11,9 @@
 services:
   omb:
     build:
-      context: ./src
+      context: ../..
       args:
-        ENGINES: "@anthropic-ai/claude-code @openai/codex"
+        ENGINES: ${ENGINES:-@anthropic-ai/claude-code @openai/codex}
     image: openmausbot:local
     restart: unless-stopped
     # The bots' browsers: an init collects the browser processes whose
@@ -22,11 +22,12 @@ services:
     shm_size: 512m
     volumes:
       - data:/data
+      - ${OMB_DATA_DIR:-${HOME}/.openmausbot}:/data/.openmausbot
     environment:
       OMB_PORT: "8799"
       OMB_WEBHOOK_PORT: "8800"
-      # what the app prints as hook URLs — Caddy passes /hooks/* straight through
-      OMB_WEBHOOK_PUBLIC_URL: https://omb.phillias.cc/hooks
+      # what the app prints as hook URLs — Caddy routes this host to :8800
+      OMB_WEBHOOK_PUBLIC_URL: https://omb-hooks.phillias.cc
       # pairing links for remote clients point here
       OMB_PUBLIC_URL: https://omb.phillias.cc
     expose:
@@ -36,9 +37,10 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    # godoxy discovers this container via labels and routes omb.phillias.cc -> bridge_ip:80
+    # godoxy discovers this container via labels and routes both hosts -> bridge_ip:80
     labels:
       proxy.omb.port: "80"
+      proxy.omb-hooks.port: "80"
       proxy.omb.homepage.name: "OpenMausBot"
       proxy.omb.homepage.category: "agents"
 
