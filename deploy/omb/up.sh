@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+is_credential_name() {
+  case "$1" in
+    *_API_*|*_KEY|*_KEY_*|*_PASSWORD|*_SECRET|*_TOKEN) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+while IFS= read -r -d '' entry; do
+  key=${entry%%=*}
+  if [[ "$key" != "BWS_ACCESS_TOKEN" && "$key" != "OMB_BWS_LOAD_KEYS_SECRET_ID" ]] && is_credential_name "$key"; then
+    unset "$key"
+  fi
+done < <(env -0)
+
 set -a
 source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1
 set +a
@@ -12,17 +26,13 @@ cleanup() {
 trap cleanup EXIT
 
 {
-  printf 'OMB_RUNTIME_ENV_FILE=%s\n' "$runtime_env"
   while IFS= read -r -d '' entry; do
     key=${entry%%=*}
     value=${entry#*=}
     if [[ "$key" == "BWS_ACCESS_TOKEN" || "$key" == "OMB_BWS_LOAD_KEYS_SECRET_ID" ]]; then
       continue
     fi
-    case "$key" in
-      *_API_*|*_KEY|*_KEY_*|*_PASSWORD|*_SECRET|*_TOKEN) ;;
-      *) continue ;;
-    esac
+    is_credential_name "$key" || continue
     if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
       printf 'vault credential %s contains a newline\n' "$key" >&2
       exit 1
@@ -32,7 +42,8 @@ trap cleanup EXIT
 } >"$runtime_env"
 
 cd "$(dirname "$0")/../.."
-compose=(docker compose --env-file "$runtime_env" -f deploy/omb/compose.yaml)
+export OMB_RUNTIME_ENV_FILE="$runtime_env"
+compose=(docker compose -f deploy/omb/compose.yaml)
 if [[ "${OMB_BUILD:-0}" == 1 ]]; then
   "${compose[@]}" up -d --build
 else
