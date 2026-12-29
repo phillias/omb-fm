@@ -47,12 +47,13 @@ export function selectPushScope(files, show) {
   return scope;
 }
 
-// macOS runners are the scarce ones (five at a time for the whole account),
-// and only a couple of test blocks are macOS-only, so a PR runs the suite on
-// Linux and Windows. Main pushes, merge groups and manual runs add macOS, and
-// every PR still runs the macOS smokes.
-const ALL_OS = ["macos-latest", "ubuntu-latest", "windows-latest"];
-const PR_OS = ["ubuntu-latest", "windows-latest"];
+// Routine CI runs the vitest suite on Linux only: it is fast, and releases
+// exercise the real platform builds (release.yml ships signed macOS and
+// Windows artifacts gated on the CI gate). Add other OSes back here only if a
+// non-Linux regression slips through that the release lane is too late to
+// catch.
+const ALL_OS = ["ubuntu-latest"];
+const PR_OS = ["ubuntu-latest"];
 const SHA = /^[a-f\d]{40}(?:[a-f\d]{24})?$/i;
 
 const git = (args) => execFileSync("git", args, { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "pipe"] });

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
 const workflow = parse(readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"));
-const requiredRuntimeJobs = ["vitest", "behavior-evals", "packaged-server", "windows-cua", "electron-smokes"];
+const requiredRuntimeJobs = ["vitest", "behavior-evals", "packaged-server", "electron-smokes"];
 
 function runGate(needs: Record<string, unknown>) {
   // Execute the actual gate, not a duplicate of its success/failure logic.
@@ -198,6 +198,12 @@ describe("CI concurrency", () => {
         expect(check.env).toEqual({ CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" });
         expect(check.run).toContain("::warning");
         for (const step of rest) expect(step.if).toBe("steps.token.outputs.present == 'true'");
+        continue;
+      }
+      // The Windows CUA smoke is an on-demand manual run, not a routine job.
+      if (name === "windows-cua") {
+        expect(job.needs).toBe("static");
+        expect(job.if).toBe("needs.static.outputs.runtime == 'true' && github.event_name == 'workflow_dispatch'");
         continue;
       }
       expect(job.needs).toBe("static");

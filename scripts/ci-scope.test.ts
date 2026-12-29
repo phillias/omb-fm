@@ -9,8 +9,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { selectCiScope, selectPushScope, versionOnlyPackageJson } from "./ci-scope.mjs";
 
 const script = fileURLToPath(new URL("./ci-scope.mjs", import.meta.url));
-const ALL_OS = JSON.stringify(["macos-latest", "ubuntu-latest", "windows-latest"]);
-const PR_OS = JSON.stringify(["ubuntu-latest", "windows-latest"]);
+const ALL_OS = JSON.stringify(["ubuntu-latest"]);
+const PR_OS = JSON.stringify(["ubuntu-latest"]);
 const temporaryDirectories: string[] = [];
 afterEach(() => {
   for (const directory of temporaryDirectories.splice(0)) rmSync(directory, { recursive: true, force: true });
