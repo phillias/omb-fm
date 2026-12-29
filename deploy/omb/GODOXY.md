@@ -11,6 +11,9 @@ Add this block to the `omb` hostapp in the selfhost checkout's
 omb:
   host: 127.0.0.1
   port: :8799
+  homepage:
+    name: OpenMausBot
+    category: agents
   rules: |-
     path glob("/hooks/*") {
       proxy http://127.0.0.1:8800
