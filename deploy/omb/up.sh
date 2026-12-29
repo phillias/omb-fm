@@ -27,11 +27,12 @@ trap cleanup EXIT
     if [[ ${environment_before["$key"]+present} == present && ${environment_before["$key"]} == "$value" ]]; then
       continue
     fi
-    if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
-      printf 'vault credential %s contains a newline\n' "$key" >&2
-      exit 1
-    fi
-    printf '%s=%s\n' "$key" "$value"
+    case "$key" in
+      *_API_*|*_KEY|*_KEY_*|*_PASSWORD|*_SECRET|*_TOKEN) ;;
+      *) continue ;;
+    esac
+    value=${value//\'/\\\'}
+    printf "%s='%s'\n" "$key" "$value"
   done < <(env -0)
 } >"$runtime_env"
 
