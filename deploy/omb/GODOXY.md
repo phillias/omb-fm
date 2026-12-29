@@ -28,10 +28,10 @@ keeps the UI, pairing page, API, and SSE stream on the server port. No
 
 For an image that outsources browsers to the host, build with
 `BROWSERS=none` and provide the runtime browser dependencies explicitly. The
-container then needs `agent-browser` on `PATH` and a Chromium/Chrome binary
-visible at `AGENT_BROWSER_EXECUTABLE_PATH`; bind-mount the binary and its
-compatible shared libraries into the container, or run the browser-capable
-HOST agent on the host and connect to it over ACP. The default `BROWSERS=chromium` image keeps
+container then needs `agent-browser` on `PATH` and a Chromium/Chrome binary;
+set `AGENT_BROWSER_EXECUTABLE_PATH` to the bind-mounted binary and provide its
+compatible shared libraries, or run the browser-capable HOST agent on the host
+and connect to it over ACP. The default `BROWSERS=chromium` image keeps
 the current bundled browser behavior; do not switch the live deployment to
 the host-browser variant without testing its sandbox, shared-memory, and
 profile paths.
