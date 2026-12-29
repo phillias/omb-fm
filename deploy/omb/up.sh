@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+declare -A environment_before
+while IFS= read -r -d '' entry; do
+  environment_before["${entry%%=*}"]="${entry#*=}"
+done < <(env -0)
+
 set -a
 source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1
 set +a
@@ -13,7 +18,21 @@ trap cleanup EXIT
 
 {
   printf 'OMB_RUNTIME_ENV_FILE=%s\n' "$runtime_env"
-  env | awk -F= '$1 != "BWS_ACCESS_TOKEN" && $1 != "OMB_BWS_LOAD_KEYS_SECRET_ID"'
+  while IFS= read -r -d '' entry; do
+    key=${entry%%=*}
+    value=${entry#*=}
+    if [[ "$key" == "BWS_ACCESS_TOKEN" || "$key" == "OMB_BWS_LOAD_KEYS_SECRET_ID" ]]; then
+      continue
+    fi
+    if [[ ${environment_before["$key"]+present} == present && ${environment_before["$key"]} == "$value" ]]; then
+      continue
+    fi
+    if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
+      printf 'vault credential %s contains a newline\n' "$key" >&2
+      exit 1
+    fi
+    printf '%s=%s\n' "$key" "$value"
+  done < <(env -0)
 } >"$runtime_env"
 
 cd "$(dirname "$0")/../.."
