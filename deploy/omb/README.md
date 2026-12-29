@@ -13,12 +13,16 @@ deploy/omb/up.sh
 ```
 
 The launcher renders a restrictive, short-lived Compose environment file from
-the loaded credentials, starts the source-built image, and removes that file
-when Compose returns.
+the loaded credentials, pulls the published arm64 image, and removes that file
+when Compose returns. Set `OMB_BUILD=1` to rebuild the image locally from the
+checkout instead.
 
-The compose file builds the repository `Dockerfile` for the host architecture
-and passes the Claude Code and Codex packages through the `ENGINES` build arg.
-Set `ENGINES` before `build` to select a different space-separated package
+The default image is
+`ghcr.io/phillias/openmausbot-firstmate:latest`, published by the repository's
+GitHub Actions workflow for pushes to `main` and version tags. Local builds use
+the repository `Dockerfile` for the host architecture and pass the Claude Code
+and Codex packages through the `ENGINES` build arg. Set `ENGINES` before
+starting with `OMB_BUILD=1` to select a different space-separated package
 list.
 
 `OMB_DATA_DIR` is mounted at `/data/.openmausbot`, so the existing host state

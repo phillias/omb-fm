@@ -5,16 +5,15 @@
 # Caddy runs in the server's network namespace, so it reaches the server on
 # 127.0.0.1 — the server never binds a public interface.
 #
-# Built from source because the published image is amd64-only and this host
-# is ARM (aarch64). Grok Build is baked into the image by xAI's installer;
-# ENGINES adds Claude and Codex via npm.
+# The published image targets ARM (aarch64). The build section remains
+# available for local rebuilds; ENGINES adds Claude and Codex via npm.
 services:
   omb:
     build:
       context: ../..
       args:
         ENGINES: ${ENGINES:-@anthropic-ai/claude-code @openai/codex}
-    image: openmausbot:local
+    image: ${OMB_IMAGE:-ghcr.io/phillias/openmausbot-firstmate:latest}
     restart: unless-stopped
     # The bots' browsers: an init collects the browser processes whose
     # parents exit, and Chrome gets shared memory.
@@ -24,7 +23,8 @@ services:
       - data:/data
       - ${OMB_DATA_DIR:-${HOME}/.openmausbot}:/data/.openmausbot
     env_file:
-      - ${OMB_RUNTIME_ENV_FILE:?run deploy/omb/up.sh to render the vault environment}
+      - path: ${OMB_RUNTIME_ENV_FILE:?run deploy/omb/up.sh to render the vault environment}
+        format: raw
     environment:
       OMB_PORT: "8799"
       OMB_WEBHOOK_PORT: "8800"
