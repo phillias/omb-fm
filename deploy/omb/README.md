@@ -1,12 +1,20 @@
 # OCI arm64 tenant deployment
 
-Run these commands from the root of a fresh checkout on the OCI host:
+Before starting, ensure the OCI host has `BWS_ACCESS_TOKEN`,
+`OMB_BWS_LOAD_KEYS_SECRET_ID`, and the chezmoi-rendered
+`~/.agents/keys/load-keys.sh`. The latter loads the engine credentials from
+Bitwarden Secrets at launch.
+
+Run this command from the root of a fresh checkout on the OCI host:
 
 ```sh
 export OMB_DATA_DIR="$HOME/.openmausbot"
-docker compose -f deploy/omb/compose.yaml build
-docker compose -f deploy/omb/compose.yaml up -d
+deploy/omb/up.sh
 ```
+
+The launcher renders a restrictive, short-lived Compose environment file from
+the loaded credentials, starts the source-built image, and removes that file
+when Compose returns.
 
 The compose file builds the repository `Dockerfile` for the host architecture
 and passes the Claude Code and Codex packages through the `ENGINES` build arg.
