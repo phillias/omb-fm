@@ -15,31 +15,44 @@ while IFS= read -r -d '' entry; do
   fi
 done < <(env -0)
 
-set -a
-# shellcheck disable=SC1091
-source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1
-set +a
-
+loader_output=$(mktemp "${TMPDIR:-/tmp}/openmausbot-keys.XXXXXX")
 runtime_env=$(mktemp "${TMPDIR:-/tmp}/openmausbot-env.XXXXXX")
 cleanup() {
-  rm -f "$runtime_env"
+  rm -f "$loader_output" "$runtime_env"
 }
 trap cleanup EXIT
+
+# shellcheck disable=SC1091
+if ! (source "$HOME/.agents/keys/load-keys.sh") >"$loader_output"; then
+  exit 1
+fi
+
+write_credential() {
+  local key=$1 value=$2
+  if [[ "$key" == "BWS_ACCESS_TOKEN" || "$key" == "OMB_BWS_LOAD_KEYS_SECRET_ID" ]]; then
+    return 0
+  fi
+  if ! is_credential_name "$key"; then
+    return 0
+  fi
+  if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
+    printf 'vault credential %s contains a newline\n' "$key" >&2
+    return 1
+  fi
+  printf '%s=%s\n' "$key" "$value"
+}
 
 {
   while IFS= read -r -d '' entry; do
     key=${entry%%=*}
     value=${entry#*=}
-    if [[ "$key" == "BWS_ACCESS_TOKEN" || "$key" == "OMB_BWS_LOAD_KEYS_SECRET_ID" ]]; then
-      continue
-    fi
-    is_credential_name "$key" || continue
-    if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
-      printf 'vault credential %s contains a newline\n' "$key" >&2
-      exit 1
-    fi
-    printf '%s=%s\n' "$key" "$value"
+    write_credential "$key" "$value"
   done < <(env -0)
+  while IFS= read -r assignment; do
+    if [[ "$assignment" =~ ^([_[:alpha:]][_[:alnum:]]*)=(.*)$ ]]; then
+      write_credential "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+    fi
+  done <"$loader_output"
 } >"$runtime_env"
 
 cd "$(dirname "$0")/../.."
