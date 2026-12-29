@@ -80,7 +80,6 @@ RUN apt-get update \
 ARG AGENT_BROWSER_VERSION=0.37.0
 RUN if [ "$BROWSERS" = chromium ]; then npm install -g --cache /tmp/npm-cache agent-browser@${AGENT_BROWSER_VERSION}; fi \
   && rm -rf /tmp/npm-cache /tmp/node-compile-cache
-COPY --chmod=0755 scripts/omb-runtime /usr/local/bin/omb-runtime
 # Keep the baked-in browser outside both root's private home and /data,
 # which may be an existing mounted volume. Session state still lives in HOME,
 # which each image sets after its last build step, so no build step writes
@@ -127,6 +126,7 @@ ARG ENGINES_CACHE_TAG=""
 RUN echo "engines: ${CLOUD_HOME_ENGINES:-none} ${ENGINES_CACHE_TAG}" \
   && if [ -n "$CLOUD_HOME_ENGINES" ]; then HOME=/tmp/omb-build-home npm install -g $CLOUD_HOME_ENGINES; fi \
   && rm -rf /tmp/omb-build-home /tmp/node-compile-cache
+COPY --chmod=0755 scripts/omb-runtime /usr/local/bin/omb-runtime
 COPY deploy/fly/Caddyfile /app/cloud/Caddyfile
 # The root supervisor runs /app's code and hands the server its secrets, so
 # no file there may be one `maus` can change: unlike the server image's, these
@@ -162,6 +162,7 @@ FROM runtime AS server
 # Optional engine CLIs baked into the image (space-separated npm packages).
 ARG ENGINES=""
 RUN if [ -n "$ENGINES" ]; then HOME=/tmp/omb-build-home npm install -g $ENGINES && rm -rf /tmp/omb-build-home /tmp/node-compile-cache; fi
+COPY --chmod=0755 scripts/omb-runtime /usr/local/bin/omb-runtime
 COPY --from=build --chown=maus:maus /src/dist-native/duckdb/linux-arm64 ./duckdb
 COPY --from=build --chown=maus:maus /src/dist-server ./dist-server
 COPY --from=build --chown=maus:maus /src/dist ./dist

@@ -15,17 +15,18 @@ while IFS= read -r -d '' entry; do
   fi
 done < <(env -0)
 
-loader_output=$(mktemp "${TMPDIR:-/tmp}/openmausbot-keys.XXXXXX")
-runtime_env=$(mktemp "${TMPDIR:-/tmp}/openmausbot-env.XXXXXX")
-cleanup() {
-  rm -f "$loader_output" "$runtime_env"
-}
-trap cleanup EXIT
-
+set -a
 # shellcheck disable=SC1091
-if ! (source "$HOME/.agents/keys/load-keys.sh") >"$loader_output"; then
+if ! source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1; then
   exit 1
 fi
+set +a
+
+runtime_env=$(mktemp "${TMPDIR:-/tmp}/openmausbot-env.XXXXXX")
+cleanup() {
+  rm -f "$runtime_env"
+}
+trap cleanup EXIT
 
 write_credential() {
   local key=$1 value=$2
@@ -48,11 +49,6 @@ write_credential() {
     value=${entry#*=}
     write_credential "$key" "$value"
   done < <(env -0)
-  while IFS= read -r assignment; do
-    if [[ "$assignment" =~ ^([_[:alpha:]][_[:alnum:]]*)=(.*)$ ]]; then
-      write_credential "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
-    fi
-  done <"$loader_output"
 } >"$runtime_env"
 
 cd "$(dirname "$0")/../.."
