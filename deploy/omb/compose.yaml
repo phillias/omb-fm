@@ -23,6 +23,8 @@ services:
     volumes:
       - data:/data
       - ${OMB_DATA_DIR:-${HOME}/.openmausbot}:/data/.openmausbot
+    env_file:
+      - ${OMB_RUNTIME_ENV_FILE:?run deploy/omb/up.sh to render the vault environment}
     environment:
       OMB_PORT: "8799"
       OMB_WEBHOOK_PORT: "8800"

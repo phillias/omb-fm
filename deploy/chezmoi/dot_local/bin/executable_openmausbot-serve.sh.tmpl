@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1
-exec "$HOME/.local/bin/openmausbot" serve --port "$OMB_PORT" --public-url "$OMB_PUBLIC_URL" --no-pair
+printf '%s\n' "OpenMausBot credentials loaded; use deploy/omb/up.sh for the compose deployment."

@@ -1,8 +1,8 @@
-# OpenMausBot host deployment source
+# OpenMausBot host tooling source
 
-This directory is a standalone chezmoi source state for the host-mode service.
-It keeps the service unit and launcher in this repository while leaving engine
-credentials in Bitwarden Secrets.
+This directory is a standalone chezmoi source state for host tooling. The
+authoritative server deployment is `deploy/omb/compose.yaml`; the systemd unit
+here is not the server runtime.
 
 The prod-role host must provide `BWS_ACCESS_TOKEN` and
 `OMB_BWS_LOAD_KEYS_SECRET_ID`. The referenced BWS secret is the shell fragment
@@ -16,7 +16,12 @@ chezmoi apply \
   --source "$PWD/deploy/chezmoi" \
   --config "$PWD/deploy/chezmoi/.chezmoi.toml"
 systemctl --user daemon-reload
-systemctl --user enable --now openmausbot.service
+```
+
+From the repository checkout, start the server with:
+
+```sh
+deploy/omb/up.sh
 ```
 
 The command must run from a fresh checkout of this repository. Do not commit a
