@@ -20,16 +20,18 @@ checkout instead.
 The default image is
 `ghcr.io/phillias/openmausbot-firstmate:latest`, published by the repository's
 GitHub Actions workflow for pushes to `main` and version tags. Local builds use
-the repository `Dockerfile` for the host architecture and pass the Claude Code
-and Codex packages through the `ENGINES` build arg. Set `ENGINES` before
-starting with `OMB_BUILD=1` to select a different space-separated package
-list.
+the repository `Dockerfile` for the host architecture. Engine CLIs are not
+baked into the default image: HOST agents connect over ACP. To opt into a
+space-separated set of engine packages, set `ENGINES` before starting with
+`OMB_BUILD=1`.
 
 `OMB_DATA_DIR` is mounted at `/data/.openmausbot`, so the existing host state
 remains the server data directory. The separate `/data` volume holds container
 home material such as engine CLI logins. Do not remove or recreate the host
 data directory during a rollout.
 
-Godoxy sends both `omb.phillias.cc` and `omb-hooks.phillias.cc` to the Caddy
-edge on container port 80. Caddy forwards the app to loopback port 8799 and
-the webhook host (or the legacy `/hooks/*` path) to loopback port 8800.
+Godoxy sends `omb.phillias.cc` to the host-networked server. Add the hostapps
+rules in [`GODOXY.md`](GODOXY.md) so `/hooks/<id>` is rewritten to the
+webhook receiver on `127.0.0.1:8800` and all other requests go to
+`127.0.0.1:8799`. The separate `omb-hooks.phillias.cc` hostname is no longer
+required.
