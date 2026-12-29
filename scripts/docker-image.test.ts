@@ -152,6 +152,18 @@ describe("container images", () => {
     expect(last(home, "HEALTHCHECK")).toContain("http://127.0.0.1:8080/api/health");
   });
 
+  it("selects the bundled browser only for the Chromium runtime", () => {
+    const wrapper = new URL("./omb-runtime", import.meta.url);
+    const probe = ["sh", "-c", "printf '%s' \"${AGENT_BROWSER_EXECUTABLE_PATH-}\""];
+    for (const [mode, expected] of [["chromium", "/usr/bin/chromium"], ["none", ""]] as const) {
+      const env = { ...process.env, OMB_BROWSER_MODE: mode };
+      delete env.AGENT_BROWSER_EXECUTABLE_PATH;
+      const result = spawnSync("sh", [wrapper.pathname, ...probe], { env, encoding: "utf8" });
+      expect(result.status, mode).toBe(0);
+      expect(result.stdout, mode).toBe(expected);
+    }
+  });
+
   it("never runs a build step with HOME on the volume, so nothing lands in what a fresh volume starts with", () => {
     for (const target of ["server", "cloud-home"]) {
       const steps = chain(target);

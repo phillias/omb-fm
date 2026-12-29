@@ -80,18 +80,14 @@ RUN apt-get update \
 ARG AGENT_BROWSER_VERSION=0.37.0
 RUN if [ "$BROWSERS" = chromium ]; then npm install -g --cache /tmp/npm-cache agent-browser@${AGENT_BROWSER_VERSION}; fi \
   && rm -rf /tmp/npm-cache /tmp/node-compile-cache
-RUN if [ "$BROWSERS" = chromium ]; then \
-      printf '%s\n' '#!/bin/sh' 'export AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium' 'exec "$@"' > /usr/local/bin/omb-runtime; \
-    else \
-      printf '%s\n' '#!/bin/sh' 'exec "$@"' > /usr/local/bin/omb-runtime; \
-    fi \
-  && chmod 0755 /usr/local/bin/omb-runtime
+COPY --chmod=0755 scripts/omb-runtime /usr/local/bin/omb-runtime
 # Keep the baked-in browser outside both root's private home and /data,
 # which may be an existing mounted volume. Session state still lives in HOME,
 # which each image sets after its last build step, so no build step writes
 # into what a fresh volume starts with.
 #  OMB_DUCKDB_DIR: the DuckDB binding tree the server requires (no node_modules here).
 ENV OMB_DUCKDB_DIR=/app/duckdb \
+    OMB_BROWSER_MODE=${BROWSERS} \
     OMB_DATA_DIR=/data/.openmausbot \
     OMB_STATIC_DIR=/app/dist \
     OMB_PORT=8799 \
