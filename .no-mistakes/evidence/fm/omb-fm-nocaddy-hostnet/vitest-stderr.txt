@@ -1,0 +1,65 @@
+stderr | unknown test
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/docker-image.test.ts > container images > puts the browser and the engines beneath the per-commit app files, so a code change leaves them as they were
+AssertionError: server: expected 9 to be less than 4
+ ❯ scripts/docker-image.test.ts:71:42
+     69|       const fromBuild = steps.flatMap((step, i) => (step.op === "COPY"…
+     70|       expect(fromBuild, target).toHaveLength(3);
+     71|       expect(Math.max(...heavy), target).toBeLessThan(Math.min(...app)…
+       |                                          ^
+     72|       // The Data engine's native tree (DuckDB, resvg) changes on a ve…
+     73|       // not per commit, so it is copied before the per-commit app fil…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  scripts/docker-image.test.ts > container images > ships Caddy once, without its file capability, and the app files once, root's without a rewrite
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "--from=build /src/dist-native/duckdb/linux-x64 ./duckdb",
++   "--from=build /src/dist-native/duckdb/linux-arm64 ./duckdb",
+    "--from=build /src/dist-server ./dist-server",
+    "--from=build /src/dist ./dist",
+  ]
+
+ ❯ scripts/docker-image.test.ts:105:92
+    103|     expect(home.findIndex(step => step.args.startsWith("--from=edge ")…
+    104|     expect(home.filter(step => step.op === "RUN" && /\b(cp|mv)\b[^&]*c…
+    105|     expect(home.filter(step => step.args.includes("--from=build")).map…
+       |                                                                                            ^
+    106|       "/src/dist-native/duckdb/linux-x64 ./duckdb", "/src/dist-server …
+    107|     ].map(path => `--from=build ${path}`));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  scripts/docker-image.test.ts > container images > keeps only agent-browser's native binary, and refuses when the command is not one
+TypeError: Cannot destructure property 'args' of 'browserRun(...)' as it is undefined.
+ ❯ scripts/docker-image.test.ts:177:13
+    175|
+    176|   it.skipIf(process.platform === "win32")("keeps only agent-browser's …
+    177|     const { args } = browserRun();
+       |             ^
+    178|     const start = args.indexOf("native=");
+    179|     const end = args.indexOf("&& agent-browser --version", start);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  scripts/docker-image.test.ts > container images > keys the browser and engine layers on the versions they install, so a release rebuilds them
+AssertionError: expected -1 to be greater than 1
+ ❯ scripts/docker-image.test.ts:226:22
+    224|     const declared = runtime.findIndex(step => step.op === "ARG" && st…
+    225|     // declared after the apt step, so a Chrome release rebuilds only …
+    226|     expect(declared).toBeGreaterThan(runtime.findIndex(step => step.op…
+       |                      ^
+    227|     expect(declared).toBeLessThan(runtime.indexOf(browserRun()));
+    228|     expect(browserRun().args).toContain("${CHROME_CACHE_TAG");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

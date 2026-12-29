@@ -1,0 +1,20 @@
+### vitest scripts/docker-image.test.ts (target c1b8e6a) ###
+ ✓ scripts/docker-image.test.ts > container images > keeps the self-hosted server the default target, and Cloud home a target of the same file 3ms
+ ✓ scripts/docker-image.test.ts > container images > puts the browser and the engines beneath the per-commit app files, so a code change leaves them as they were 3ms
+ ✓ scripts/docker-image.test.ts > container images > leaves no npm or compile cache in a layer: each install removes its own in the same step 2ms
+ × scripts/docker-image.test.ts > container images > ships Caddy once, without its file capability, and the app files once, root's without a rewrite 13ms
+ ✓ scripts/docker-image.test.ts > container images > installs the pinned Grok in Cloud home only, beneath the engines and the app, from a home the same step removes 1ms
+ ✓ scripts/docker-image.test.ts > container images > scans the saved images for every throwaway build directory, and for one Grok 1ms
+ ✓ scripts/docker-image.test.ts > container images > keeps each image's runtime contract 1ms
+ ✓ scripts/docker-image.test.ts > container images > selects the bundled browser only for the Chromium runtime 43ms
+ ✓ scripts/docker-image.test.ts > container images > never runs a build step with HOME on the volume, so nothing lands in what a fresh volume starts with 1ms
+ × scripts/docker-image.test.ts > container images > keeps only agent-browser's native binary, and refuses when the command is not one 2ms
+ ✓ scripts/docker-image.test.ts > container images > builds Cloud home from the same Dockerfile in CI, with its own layer cache 2ms
+ × scripts/docker-image.test.ts > container images > keys the browser and engine layers on the versions they install, so a release rebuilds them 1ms
+ ✓ scripts/docker-image.test.ts > container images > resolves the current Chrome and engine releases, and keys on the date when a lookup fails 121ms
+ ✓ scripts/docker-image.test.ts > container images > runs every compose service of the server image with an init and Chrome's shared memory 36ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 11 passed (14)
+
+### Same file at BASE e5c9b01 (proves 3 failures are pre-existing) ###
+base test had 13 tests; 4 failed (incl. 'keeps each image runtime contract' which now PASSES at target)

@@ -1,0 +1,12 @@
+### docker compose config (real consumer of deploy/omb/compose.yaml) ###
+services: ['omb']
+has_caddy_service: False
+network_mode: host
+build_args: {'BROWSERS': 'chromium', 'ENGINES': ''}
+OMB_WEBHOOK_PUBLIC_URL: https://omb.phillias.cc
+OMB_PUBLIC_URL: https://omb.phillias.cc
+### omb.env.tmpl (chezmoi runtime env) ###
+OMB_PORT=8799
+OMB_WEBHOOK_PORT=8800
+OMB_PUBLIC_URL=https://omb.phillias.cc
+OMB_WEBHOOK_PUBLIC_URL=https://omb.phillias.cc

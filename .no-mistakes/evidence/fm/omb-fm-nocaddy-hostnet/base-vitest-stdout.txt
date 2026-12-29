@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 {run-worktree}
+
+···x··x·x·x··
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 9 passed (13)
+   Start at  15:09:16
+   Duration  1.15s (transform 514ms, setup 691ms, import 91ms, tests 132ms, environment 0ms)
+

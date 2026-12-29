@@ -1,0 +1,19 @@
+### Built real server stage (verbatim runtime+server stages, stubbed build stage) with BROWSERS=none ENGINES empty ###
+### docker history -- layer order (newest first) ###
+CMD ["node" "dist-server/server-launcher.js"]
+COPY --chown=maus:maus /src/dist-server ./dist-server # buildkit
+COPY --chown=maus:maus /src/dist-native/duckdb/linux-arm64 ./duckdb # buildkit
+COPY --chmod=0755 scripts/omb-runtime /usr/local/bin/omb-runtime # buildkit
+RUN |3 BROWSERS=none AGENT_BROWSER_VERSION=0.37.0 ENGINES= /bin/sh -c if [ -n "$ENGINES" ]; then HOME=/tmp/omb-build-home npm install -g $ENGINES && rm -rf /tmp/omb-build-home /tmp/node-compile-cache; fi # buildkit
+ARG ENGINES=
+ENTRYPOINT ["/usr/local/bin/omb-runtime"]
+ENV OMB_DUCKDB_DIR=/app/duckdb OMB_BROWSER_MODE=none OMB_DATA_DIR=/data/.openmausbot OMB_STATIC_DIR=/app/dist OMB_PORT=8799 OMB_WEBHOOK_PORT=8800 NODE_ENV=production
+
+### docker run -- wrapper behavior + engine absence in real image ###
+AGENT_BROWSER_EXECUTABLE_PATH=[]
+OMB_BROWSER_MODE=none
+claude: absent
+codex: absent
+grok: absent
+omb-runtime: executable
+uid=1001(maus) gid=1001(maus) groups=1001(maus)
