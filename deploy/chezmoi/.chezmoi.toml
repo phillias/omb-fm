@@ -1,0 +1,7 @@
+umask = 0o077
+
+[bitwardenSecrets]
+command = "bws"
+
+[template]
+options = ["missingkey=error"]

@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenMausBot host tooling; compose owns the server runtime
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/openmausbot/omb.env
+ExecStart=%h/.local/bin/openmausbot-serve.sh
+UMask=0077

@@ -7,6 +7,11 @@
 :80 {
 	encode zstd gzip
 
+	@webhookHost host omb-hooks.phillias.cc
+	handle @webhookHost {
+		reverse_proxy 127.0.0.1:8800
+	}
+
 	# Webhook ingress is designed to be reachable by third parties (it has its
 	# own per-hook secrets), so it sits outside any login. The path is passed
 	# through unchanged: the receiver routes on /hooks/<id>.

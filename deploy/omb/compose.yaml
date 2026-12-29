@@ -1,20 +1,19 @@
-# One OpenMausBot tenant: the harness server plus Caddy for path routing.
+# One OpenMausBot tenant: the harness server plus Caddy for host and path routing.
 #
 # godoxy terminates TLS upstream (*.phillias.cc wildcard) and routes
-# omb.phillias.cc -> this container's :80 (where Caddy listens).
+# omb.phillias.cc and omb-hooks.phillias.cc -> this container's :80 (where Caddy listens).
 # Caddy runs in the server's network namespace, so it reaches the server on
 # 127.0.0.1 — the server never binds a public interface.
 #
-# Built from source because the published image is amd64-only and this host
-# is ARM (aarch64). Grok Build is baked into the image by xAI's installer;
-# ENGINES adds Claude and Codex via npm.
+# The published image targets ARM (aarch64). The build section remains
+# available for local rebuilds; ENGINES adds Claude and Codex via npm.
 services:
   omb:
     build:
-      context: ./src
+      context: ../..
       args:
-        ENGINES: "@anthropic-ai/claude-code @openai/codex"
-    image: openmausbot:local
+        ENGINES: ${ENGINES:-@anthropic-ai/claude-code @openai/codex}
+    image: ${OMB_IMAGE:-ghcr.io/phillias/openmausbot-firstmate:latest}
     restart: unless-stopped
     # The bots' browsers: an init collects the browser processes whose
     # parents exit, and Chrome gets shared memory.
@@ -22,11 +21,15 @@ services:
     shm_size: 512m
     volumes:
       - data:/data
+      - ${OMB_DATA_DIR:-${HOME}/.openmausbot}:/data/.openmausbot
+    env_file:
+      - path: ${OMB_RUNTIME_ENV_FILE:?run deploy/omb/up.sh to render the vault environment}
+        format: raw
     environment:
       OMB_PORT: "8799"
       OMB_WEBHOOK_PORT: "8800"
-      # what the app prints as hook URLs — Caddy passes /hooks/* straight through
-      OMB_WEBHOOK_PUBLIC_URL: https://omb.phillias.cc/hooks
+      # what the app prints as hook URLs — Caddy routes this host to :8800
+      OMB_WEBHOOK_PUBLIC_URL: https://omb-hooks.phillias.cc
       # pairing links for remote clients point here
       OMB_PUBLIC_URL: https://omb.phillias.cc
     expose:
@@ -36,9 +39,10 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    # godoxy discovers this container via labels and routes omb.phillias.cc -> bridge_ip:80
+    # godoxy discovers this container via labels and routes both hosts -> bridge_ip:80
     labels:
       proxy.omb.port: "80"
+      proxy.omb-hooks.port: "80"
       proxy.omb.homepage.name: "OpenMausBot"
       proxy.omb.homepage.category: "agents"
 
