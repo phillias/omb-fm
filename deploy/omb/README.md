@@ -31,7 +31,7 @@ home material such as engine CLI logins. Do not remove or recreate the host
 data directory during a rollout.
 
 Godoxy sends `omb.phillias.cc` to the host-networked server. Add the hostapps
-rules in [`GODOXY.md`](GODOXY.md) so `/hooks/<id>` is rewritten to the
-webhook receiver on `127.0.0.1:8800` and all other requests go to
+rules in [`GODOXY.md`](GODOXY.md) so `/hooks/<id>` is forwarded unchanged to
+the webhook receiver on `127.0.0.1:8800` and all other requests go to
 `127.0.0.1:8799`. The separate `omb-hooks.phillias.cc` hostname is no longer
 required.

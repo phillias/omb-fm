@@ -85,7 +85,8 @@ RUN if [ "$BROWSERS" = chromium ]; then npm install -g --cache /tmp/npm-cache ag
 # which each image sets after its last build step, so no build step writes
 # into what a fresh volume starts with.
 #  OMB_DUCKDB_DIR: the DuckDB binding tree the server requires (no node_modules here).
-ENV OMB_DUCKDB_DIR=/app/duckdb \
+ENV AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium \
+    OMB_DUCKDB_DIR=/app/duckdb \
     OMB_DATA_DIR=/data/.openmausbot \
     OMB_STATIC_DIR=/app/dist \
     OMB_PORT=8799 \

@@ -38,10 +38,7 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    # Keep the discovery labels for Godoxy metadata; hostapps rules provide the routing.
     labels:
-      proxy.omb.port: "8799"
-      proxy.omb-hooks.port: "8800"
       proxy.omb.homepage.name: "OpenMausBot"
       proxy.omb.homepage.category: "agents"
 
