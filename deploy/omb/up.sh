@@ -16,6 +16,7 @@ while IFS= read -r -d '' entry; do
 done < <(env -0)
 
 set -a
+# shellcheck disable=SC1091
 source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1
 set +a
 
