@@ -3,8 +3,8 @@
 #
 # Build the renderer + the self-contained server bundle, then ship only those
 # artifacts on a slim Node runtime. The runtime stage holds what changes
-# rarely (Chrome's libraries, agent-browser and its Chrome), and each image
-# adds its engine CLIs before the app files, which change with every commit:
+# rarely (optional Chrome's libraries and agent-browser), and each image adds
+# its optional engine CLIs before the app files, which change with every commit:
 # a code-only change rebuilds only the small app layers, so a pull downloads
 # only those. The server keeps binding 127.0.0.1 inside the container (the
 # loopback-trust invariant is the auth model); deploy/docker-compose.yml puts
@@ -13,6 +13,7 @@
 #
 #   docker build -t openmausbot .
 #   docker build --build-arg ENGINES="@anthropic-ai/claude-code @openai/codex" -t openmausbot .
+#   docker build --build-arg BROWSERS=none -t openmausbot .
 #   docker build --target cloud-home -t omb-cloud-home .
 #
 # HOME is the /data volume, so engine CLI logins (~/.claude, ~/.codex, ~/.grok,
@@ -54,39 +55,45 @@ RUN node scripts/prepare-duckdb.mjs && chmod -R go-w dist-native/duckdb
 RUN pnpm build:server && pnpm exec vite build && chmod -R go-w dist dist-server
 
 FROM node:24-bookworm-slim AS runtime
-# Install Chrome's Bookworm libraries directly: agent-browser --with-deps
-# invokes sudo even as root, and this image deliberately does not ship sudo.
-# git + curl: agent CLIs shell out to git; curl backs the healthcheck
+ARG BROWSERS=chromium
+# BROWSERS=none leaves agent-browser and Chromium to the host. The default
+# keeps the current self-contained browser image.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates curl git chromium \
-    libxcb-shm0 libx11-xcb1 libx11-6 libxcb1 libxext6 libxrandr2 \
-    libxcomposite1 libxcursor1 libxdamage1 libxfixes3 libxi6 libgtk-3-0 \
-    libpangocairo-1.0-0 libpango-1.0-0 libatk1.0-0 libcairo-gobject2 \
-    libcairo2 libgdk-pixbuf-2.0-0 libxrender1 libasound2 libfreetype6 \
-    libfontconfig1 libdbus-1-3 libnss3 libnss3-tools libnspr4 \
-    libatk-bridge2.0-0 libdrm2 libxkbcommon0 libatspi2.0-0 libcups2 \
-    libxshmfence1 libgbm1 fonts-noto-color-emoji fonts-noto-cjk fonts-freefont-ttf \
+  && apt-get install -y --no-install-recommends ca-certificates curl git \
+  && case "$BROWSERS" in \
+       chromium) apt-get install -y --no-install-recommends chromium \
+         libxcb-shm0 libx11-xcb1 libx11-6 libxcb1 libxext6 libxrandr2 \
+         libxcomposite1 libxcursor1 libxdamage1 libxfixes3 libxi6 libgtk-3-0 \
+         libpangocairo-1.0-0 libpango-1.0-0 libatk1.0-0 libcairo-gobject2 \
+         libcairo2 libgdk-pixbuf-2.0-0 libxrender1 libasound2 libfreetype6 \
+         libfontconfig1 libdbus-1-3 libnss3 libnss3-tools libnspr4 \
+         libatk-bridge2.0-0 libdrm2 libxkbcommon0 libatspi2.0-0 libcups2 \
+         libxshmfence1 libgbm1 fonts-noto-color-emoji fonts-noto-cjk fonts-freefont-ttf ;; \
+       none) ;; \
+       *) echo "BROWSERS must be chromium or none" >&2; exit 1 ;; \
+     esac \
   && rm -rf /var/lib/apt/lists/* \
   && useradd --create-home --home-dir /data --shell /bin/bash maus
 # The bots' browser (docs/plans/browser-engine.md): the pinned agent-browser
 # and a Chrome for Testing with its libraries, so a server bot can browse.
 # Pin here and in server/browser-engine-release.ts together.
 ARG AGENT_BROWSER_VERSION=0.37.0
-RUN npm install -g --cache /tmp/npm-cache agent-browser@${AGENT_BROWSER_VERSION} \
+RUN if [ "$BROWSERS" = chromium ]; then npm install -g --cache /tmp/npm-cache agent-browser@${AGENT_BROWSER_VERSION}; fi \
   && rm -rf /tmp/npm-cache /tmp/node-compile-cache
 # Keep the baked-in browser outside both root's private home and /data,
 # which may be an existing mounted volume. Session state still lives in HOME,
 # which each image sets after its last build step, so no build step writes
 # into what a fresh volume starts with.
 #  OMB_DUCKDB_DIR: the DuckDB binding tree the server requires (no node_modules here).
-ENV AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium \
-    OMB_DUCKDB_DIR=/app/duckdb \
+ENV OMB_DUCKDB_DIR=/app/duckdb \
+    OMB_BROWSER_MODE=${BROWSERS} \
     OMB_DATA_DIR=/data/.openmausbot \
     OMB_STATIC_DIR=/app/dist \
     OMB_PORT=8799 \
     OMB_WEBHOOK_PORT=8800 \
     NODE_ENV=production
 WORKDIR /app
+ENTRYPOINT ["/usr/local/bin/omb-runtime"]
 
 FROM runtime AS cloud-home
 # Caddy and Grok are pinned, so they sit beneath the engines, which change
@@ -114,11 +121,12 @@ RUN if [ -n "$GROK_VERSION" ]; then \
 # job passes each one's current version, or names only and today's date as
 # ENGINES_CACHE_TAG when it cannot look them up. Build-time CLI caches must
 # not end up in the image or a customer's volume.
-ARG CLOUD_HOME_ENGINES="@anthropic-ai/claude-code @openai/codex"
+ARG CLOUD_HOME_ENGINES=""
 ARG ENGINES_CACHE_TAG=""
 RUN echo "engines: ${CLOUD_HOME_ENGINES:-none} ${ENGINES_CACHE_TAG}" \
   && if [ -n "$CLOUD_HOME_ENGINES" ]; then HOME=/tmp/omb-build-home npm install -g $CLOUD_HOME_ENGINES; fi \
   && rm -rf /tmp/omb-build-home /tmp/node-compile-cache
+COPY --chmod=0755 scripts/omb-runtime /usr/local/bin/omb-runtime
 COPY deploy/fly/Caddyfile /app/cloud/Caddyfile
 # The root supervisor runs /app's code and hands the server its secrets, so
 # no file there may be one `maus` can change: unlike the server image's, these
@@ -154,6 +162,7 @@ FROM runtime AS server
 # Optional engine CLIs baked into the image (space-separated npm packages).
 ARG ENGINES=""
 RUN if [ -n "$ENGINES" ]; then HOME=/tmp/omb-build-home npm install -g $ENGINES && rm -rf /tmp/omb-build-home /tmp/node-compile-cache; fi
+COPY --chmod=0755 scripts/omb-runtime /usr/local/bin/omb-runtime
 COPY --from=build --chown=maus:maus /src/dist-native/duckdb/linux-arm64 ./duckdb
 COPY --from=build --chown=maus:maus /src/dist-server ./dist-server
 COPY --from=build --chown=maus:maus /src/dist ./dist

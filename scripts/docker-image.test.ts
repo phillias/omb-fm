@@ -150,7 +150,18 @@ describe("container images", () => {
     expect(last(home, "EXPOSE")).toBe("8080");
     expect(last(home, "CMD")).toBe('["node", "/app/dist-server/cloud-home-start.js"]');
     expect(last(home, "HEALTHCHECK")).toContain("http://127.0.0.1:8080/api/health");
-    expect(last(chain("runtime"), "ENV")).toMatch(/^AGENT_BROWSER_EXECUTABLE_PATH=\/opt\/openmausbot-browser\/chrome .*NODE_ENV=production$/);
+  });
+
+  it("selects the bundled browser only for the Chromium runtime", () => {
+    const wrapper = new URL("./omb-runtime", import.meta.url);
+    const probe = ["sh", "-c", "printf '%s' \"${AGENT_BROWSER_EXECUTABLE_PATH-}\""];
+    for (const [mode, expected] of [["chromium", "/usr/bin/chromium"], ["none", ""]] as const) {
+      const env = { ...process.env, OMB_BROWSER_MODE: mode };
+      delete env.AGENT_BROWSER_EXECUTABLE_PATH;
+      const result = spawnSync("sh", [wrapper.pathname, ...probe], { env, encoding: "utf8" });
+      expect(result.status, mode).toBe(0);
+      expect(result.stdout, mode).toBe(expected);
+    }
   });
 
   it("never runs a build step with HOME on the volume, so nothing lands in what a fresh volume starts with", () => {
@@ -216,7 +227,7 @@ describe("container images", () => {
     expect(declared).toBeLessThan(runtime.indexOf(browserRun()));
     expect(browserRun().args).toContain("${CHROME_CACHE_TAG");
     const home = all.find(s => s.name === "cloud-home")!.steps;
-    expect(home).toContainEqual({ op: "ARG", args: 'CLOUD_HOME_ENGINES="@anthropic-ai/claude-code @openai/codex"' });
+    expect(home).toContainEqual({ op: "ARG", args: 'CLOUD_HOME_ENGINES=""' });
     expect(home.find(npmInstall)!.args).toContain("${ENGINES_CACHE_TAG");
     const keys = (workflow.jobs.publish.steps as { id?: string; env?: Record<string, string> }[]).find(step => step.id === "keys")!;
     expect(keys.env!.CLOUD_HOME_ENGINES).toBe("@anthropic-ai/claude-code @openai/codex");

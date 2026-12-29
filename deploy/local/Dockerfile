@@ -1,7 +1,7 @@
 ARG BASE_IMAGE=ghcr.io/milind-soni/openmausbot:latest
 FROM ${BASE_IMAGE}
 USER root
-ARG ENGINES="@anthropic-ai/claude-code @openai/codex"
+ARG ENGINES=""
 RUN if [ -n "$ENGINES" ]; then npm install -g $ENGINES; fi
 # Grok Build from xAI's own installer, pinned and installed the same way as
 # the Cloud image (the Dockerfile's cloud-home target); it signs in from the

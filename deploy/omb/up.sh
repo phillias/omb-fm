@@ -17,7 +17,9 @@ done < <(env -0)
 
 set -a
 # shellcheck disable=SC1091
-source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1
+if ! source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1; then
+  exit 1
+fi
 set +a
 
 runtime_env=$(mktemp "${TMPDIR:-/tmp}/openmausbot-env.XXXXXX")
@@ -26,19 +28,26 @@ cleanup() {
 }
 trap cleanup EXIT
 
+write_credential() {
+  local key=$1 value=$2
+  if [[ "$key" == "BWS_ACCESS_TOKEN" || "$key" == "OMB_BWS_LOAD_KEYS_SECRET_ID" ]]; then
+    return 0
+  fi
+  if ! is_credential_name "$key"; then
+    return 0
+  fi
+  if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
+    printf 'vault credential %s contains a newline\n' "$key" >&2
+    return 1
+  fi
+  printf '%s=%s\n' "$key" "$value"
+}
+
 {
   while IFS= read -r -d '' entry; do
     key=${entry%%=*}
     value=${entry#*=}
-    if [[ "$key" == "BWS_ACCESS_TOKEN" || "$key" == "OMB_BWS_LOAD_KEYS_SECRET_ID" ]]; then
-      continue
-    fi
-    is_credential_name "$key" || continue
-    if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
-      printf 'vault credential %s contains a newline\n' "$key" >&2
-      exit 1
-    fi
-    printf '%s=%s\n' "$key" "$value"
+    write_credential "$key" "$value"
   done < <(env -0)
 } >"$runtime_env"
 
