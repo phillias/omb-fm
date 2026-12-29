@@ -18,7 +18,9 @@ omb:
     path glob("/hooks/*") {
       proxy http://127.0.0.1:8800
     }
-    proxy http://127.0.0.1:8799
+    default {
+      proxy http://127.0.0.1:8799
+    }
 ```
 
 The path rule keeps the endpoint URL as `https://omb.phillias.cc/hooks/<id>`
