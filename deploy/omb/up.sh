@@ -15,12 +15,10 @@ while IFS= read -r -d '' entry; do
   fi
 done < <(env -0)
 
-set -a
 # shellcheck disable=SC1091
 if ! source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1; then
   exit 1
 fi
-set +a
 
 runtime_env=$(mktemp "${TMPDIR:-/tmp}/openmausbot-env.XXXXXX")
 cleanup() {
@@ -50,6 +48,13 @@ write_credential() {
     write_credential "$key" "$value"
   done < <(env -0)
 } >"$runtime_env"
+
+while IFS= read -r -d '' entry; do
+  key=${entry%%=*}
+  if is_credential_name "$key"; then
+    unset "$key"
+  fi
+done < <(env -0)
 
 cd "$(dirname "$0")/../.."
 export OMB_RUNTIME_ENV_FILE="$runtime_env"
