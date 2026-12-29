@@ -25,7 +25,7 @@ the docs-only path. Failures, cancellations, missing selection and unexpected
 skips fail the gate. Existing advisory jobs remain advisory.
 
 The separate shared-terminal smoke workflow is manual-only: its tests already
-run in the Windows Vitest/Electron jobs.
+run in the Electron smokes job.
 
 ## Vitest shards
 
@@ -35,10 +35,9 @@ up. Vitest's own `--shard` deals out equal numbers of files, and in October
 minutes of tests on Windows against 13 to 16 for the others, and every PR
 waited for it. `scripts/testing/duration-sequencer.ts` deals the files out by
 recorded time instead, slowest first, each to the shard with the least time so
-far. The times are `scripts/testing/vitest-shard-weights.json`: each file's
-median seconds on the Windows runners, for every file over five seconds and
-every e2e file. A file not in it counts one second, or the median e2e time if
-it is an e2e file. Every file still runs exactly once, and each shard job logs
+far. Recorded times stay from the Windows runners of earlier measured runs; the
+sequencer only uses relative weights, so they still order shards correctly on
+Linux. Every file still runs exactly once, and each shard job logs
 a `duration-sequencer:` line with its share.
 
 Refresh the times from a few recent green runs when shards drift apart:
@@ -54,16 +53,15 @@ only after one is a real ordering dependency between test files.
 
 ## macOS runners
 
-The account runs at most five macOS jobs at a time, and a PR used to queue
-seven (four Vitest shards, two smokes, the iOS job with its hour-long
-simulator suite). With 25 open PRs the macOS jobs waited a median of six and a
-half hours. Now:
+Routine CI is Linux-only: the Vitest shards run on Ubuntu on every event
+(see `scripts/ci-scope.mjs`). macOS and Windows coverage is deliberately
+narrower:
 
-- A PR runs the Vitest shards on Ubuntu and Windows; main pushes, merge groups
-  and manual runs add the macOS shards. Only a couple of test blocks are
-  macOS-only.
 - Every PR's macOS checks are one job: the packaged-server smoke and the
   Electron smokes.
+- The Windows CUA smoke runs only on manual `workflow_dispatch` runs; the
+  release lane's platform builds (`release.yml`) exercise real Windows and
+  macOS builds on every release.
 - `ci-stop-closed.yml` cancels a PR's CI run when the PR is merged or closed. PR runs share a group named by the PR number (`ci-pr-<n>`), never by `github.ref`: a merged PR's closed event reports the base branch as `github.ref`, which made every merge cancel main's CI (fixed Oct 3 2026).
 
 ## Browser driver (S4)
@@ -92,9 +90,8 @@ scroll ending on a sharp frame, and the phone's v1 live view against its
 golden from agent-browser).
 
 - The job uses the runner's installed Google Chrome (`OMB_CDP_E2E=1`) on the
-  same platforms as the vitest shards: Linux and Windows on PRs, plus macOS
-  on main, merge groups and manual runs. Linux runs under Xvfb so the
-  headed-identity case has a display.
+  same platform as the vitest shards: Linux, under Xvfb so the headed-identity
+  case has a display.
 - On Linux it then builds the server image's `runtime` stage and runs the
   suites inside it as a non-root user against the image's Chrome for
   Testing, with `OMB_BROWSER_SANDBOX=0` because the image has no setuid
@@ -163,11 +160,13 @@ that passed is still seen. Fix the test, then delete its entry;
 `scripts/testing/ci-retry-list.test.ts` fails on an entry whose test no longer
 exists.
 
-Windows runners run the suite about 1.45x slower than Linux. Every test and
-hook timeout doubles there (`server/testing/host-timeout.ts`): the defaults in
-`vite.config.ts`, and a test's own timeout written as `hostTimeout(ms)`. Linux
-and macOS keep the strict numbers, such as the 120 s budget for the
-3,000-file checkpoints test.
+On the historical Windows runners the suite ran about 1.45x slower than
+Linux, and every test and hook timeout doubled there
+(`server/testing/host-timeout.ts`): the defaults in `vite.config.ts`, and a
+test's own timeout written as `hostTimeout(ms)`. Routine CI no longer runs
+Windows, but the mechanism stays: any manual Windows run (the CUA smoke) and
+local Windows runs keep the doubled timeouts. Linux and macOS keep the strict
+numbers, such as the 120 s budget for the 3,000-file checkpoints test.
 
 The packaged-server smoke asks the OS for free ports (listen on port 0)
 instead of picking them at random: a random pick inside a range Windows
