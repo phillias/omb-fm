@@ -23,6 +23,11 @@ services:
     volumes:
       - data:/data
       - ${OMB_DATA_DIR:-${HOME}/.openmausbot}:/data/.openmausbot
+      - ${OMB_MISE_INSTALLS_DIR:-/dev/null}:${OMB_MISE_INSTALLS_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/share/mise/installs}:ro
+      - ${OMB_MISE_SHIMS_DIR:-/dev/null}:${OMB_MISE_SHIMS_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/share/mise/shims}:ro
+      - ${OMB_OPENCODE_DATA_DIR:-/dev/null}:${OMB_OPENCODE_DATA_MOUNT:-/data/.local/share/opencode}:ro
+      - ${OMB_OPENCODE_CONFIG_DIR:-/dev/null}:${OMB_OPENCODE_CONFIG_MOUNT:-/data/.config/opencode}:ro
+      - ${OMB_LOCAL_BIN_DIR:-/dev/null}:${OMB_LOCAL_BIN_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/bin}:ro
     env_file:
       - path: ${OMB_RUNTIME_ENV_FILE:?run deploy/omb/up.sh to render the vault environment}
         format: raw
@@ -33,6 +38,7 @@ services:
       OMB_WEBHOOK_PUBLIC_URL: https://omb.phillias.cc
       # pairing links for remote clients point here
       OMB_PUBLIC_URL: https://omb.phillias.cc
+      OMB_EXTRA_PATH: ${OMB_EXTRA_PATH:-${OMB_MISE_SHIMS_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/share/mise/shims}:${OMB_LOCAL_BIN_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/bin}}
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8799/api/health | grep -q openmausbot"]
       interval: 30s

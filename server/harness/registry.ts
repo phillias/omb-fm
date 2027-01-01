@@ -1,4 +1,6 @@
 // Provider instance registry — port of upstream's ProviderInstanceRegistryLive behavior, minus Effect.
+import { existsSync } from "node:fs";
+
 import { findCliCandidates } from "../env-path.ts";
 import { installNpmEngine, npmAvailable, serverInstallFor } from "../engine-install.ts";
 import type {
@@ -45,6 +47,15 @@ function cliDefaultOf(driver: AnyProviderDriver | undefined): string | undefined
 function cliOfRaw(raw: unknown): string | undefined {
   const cli = (raw as { cli?: unknown } | undefined)?.cli;
   return typeof cli === "string" && cli ? cli : undefined;
+}
+
+function missingCliReason(reason: string, cli: string | undefined, driver: AnyProviderDriver | undefined, npmPresent: boolean): string {
+  if (!cli || !/(?:CLI not found|isn't installed|is not installed|isn't on this app's PATH)/iu.test(reason) || findCliCandidates(cli).length) return reason;
+  const visibility = existsSync("/.dockerenv") || existsSync("/run/.containerenv") ? "from this container" : "to this server process";
+  const fallback = serverInstallFor(driver?.install, npmPresent);
+  return fallback
+    ? `Host CLI \`${cli}\` is not visible ${visibility}. Mount the host agent runtime through OMB_EXTRA_PATH or install ${fallback.package} into DATA_DIR/tools/npm.`
+    : `Host CLI \`${cli}\` is not visible ${visibility}, and no npm install fallback is available. Mount the host agent runtime through OMB_EXTRA_PATH.`;
 }
 
 export const SNAPSHOT_DEADLINE_MS = 60_000;
@@ -141,7 +152,7 @@ export class ProviderRegistry {
           displayName: entry.displayName ?? driver.metadata.displayName,
           cli: cliOfRaw(entry.config),
           shadow: true,
-          reason: e instanceof Error ? e.message : String(e),
+          reason: missingCliReason(e instanceof Error ? e.message : String(e), cliOfRaw(entry.config) ?? cliDefaultOf(driver), driver, this.npmPresent()),
         },
       };
     }
@@ -261,6 +272,12 @@ export class ProviderRegistry {
           snapshot = await inst.snapshot();
         } catch (e) {
           snapshot = { state: "unavailable", reason: e instanceof Error ? e.message : String(e) };
+        }
+        if (snapshot.state === "unavailable") {
+          snapshot = {
+            ...snapshot,
+            reason: missingCliReason(snapshot.reason ?? "", this.cliByInstance.get(inst.instanceId) ?? cliDefaultOf(driver), driver, npmPresent),
+          };
         }
         // Only while this is still the live instance: a reload may have replaced it during the read.
         if (this.byId.get(inst.instanceId)?.live === inst) this.lastSnapshots.set(inst.instanceId, snapshot);

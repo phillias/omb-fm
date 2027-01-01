@@ -219,14 +219,20 @@ That uses the image CI publishes on every `main` push
 (`ghcr.io/milind-soni/openmausbot`, tagged `latest`, `sha-…` and `v…`).
 To build from your checkout instead: `docker compose up -d --build`.
 
-Then sign the engine CLIs in **inside the container** (their logins live on
-the `data` volume, so they survive restarts and image upgrades) and mint a
-pairing code for your first device:
+The OCI Compose deployment uses host agent CLIs over ACP.
+Its Compose file mounts the host's agent runtime directories read-only and passes the mounted shim and bin directories through `OMB_EXTRA_PATH`, so the server can discover the host agents without embedding their CLIs in the image.
+
+For the OCI deployment, set the host source variables documented in [`deploy/omb/README.md`](../deploy/omb/README.md).
+The mount source variables are individually optional and default to `/dev/null` when the corresponding host directory is absent.
+The `OMB_EXTRA_PATH` value in Compose points at the container-side mount destinations and can be overridden when additional paths are needed.
+
+Then mint a pairing code for your first device:
 
 ```sh
-docker compose exec omb claude                       # each CLI you listed in ENGINES
 docker compose exec omb node dist-server/openmausbot.js pair # prints a code, a link and a QR
 ```
+
+When using the `ENGINES` fallback, sign in to each CLI you listed with `docker compose exec omb <cli>`.
 
 Open the link (`https://<DOMAIN>/pair#code=…`) in a browser and it is
 paired; see "Using it from your computer" for what a session is. Webhook
@@ -238,8 +244,8 @@ What the stack does, so you can adapt it:
 
 - [`Dockerfile`](../Dockerfile) builds the UI and the self-contained
   server bundle, and runs them as an unprivileged user with `HOME=/data`.
-  `--build-arg ENGINES="…"` (or `ENGINES=` in `.env`) bakes engine CLIs
-  into the image.
+  Host ACP agents are the default deployment path.
+  `--build-arg ENGINES="…"` (or `ENGINES=` in `.env`) is the explicit opt-in fallback that bakes engine CLIs into the image.
 - [`deploy/docker-compose.yml`](../deploy/docker-compose.yml) runs Caddy
   **in the server's network namespace**, so Caddy reaches the server on
   `127.0.0.1` and the server never binds anything public.
@@ -298,12 +304,12 @@ rely on routines running unattended.
 
 Engines whose installer is an npm package (Claude Code, Codex, OpenCode,
 MiniMax, pi) can be installed and updated from **Settings → Engines** when
-npm is on the server's PATH. OMB runs `npm install -g` as its own user into
-`<data dir>/tools/npm`, so nothing needs sudo and nothing touches a global
-prefix; that folder goes ahead of everything else on the engines' PATH, so
-the copy OMB installed is the one bots run. The package name comes from the
-engine's own install descriptor, never from the browser. Engines installed
-by a `curl | bash` script still need the command on the server.
+npm is on the server's PATH.
+This is the explicit fallback when a host agent is not mounted.
+OMB runs `npm install -g` as its own user into `<data dir>/tools/npm`, so nothing needs sudo and nothing touches a global prefix.
+That folder goes ahead of everything else on the engines' PATH, so the copy OMB installed is the one bots run.
+The package name comes from the engine's own install descriptor, never from the browser.
+Engines installed by a `curl | bash` script still need the command on the server.
 
 ## Provider keys, billed per token
 

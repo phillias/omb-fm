@@ -111,6 +111,33 @@ describe("ProviderRegistry", () => {
     expect(f.snapshot).toMatchObject({ state: "unavailable", reason: "boom at create" });
   });
 
+  it("explains when a host CLI is not visible and npm has no fallback", async () => {
+    const originalPath = process.env.PATH;
+    const originalSealed = process.env.OMB_TEST_SEALED_PATH;
+    const originalExtra = process.env.OMB_EXTRA_PATH;
+    try {
+      process.env.PATH = "";
+      process.env.OMB_TEST_SEALED_PATH = "1";
+      delete process.env.OMB_EXTRA_PATH;
+      resetPathCacheForTests();
+      const fake = makeFakeDriver({ failCreate: "`fakebin` CLI not found" });
+      fake.driver.defaultConfig = () => ({ cli: "fakebin" });
+      const registry = new ProviderRegistry([fake.driver], { npmAvailable: () => false });
+      await registry.load({ missing: { driver: "fake" } });
+
+      const [described] = await registry.describe();
+      expect(described.snapshot.reason).toContain("Host CLI `fakebin` is not visible");
+      expect(described.snapshot.reason).toContain("no npm install fallback is available");
+    } finally {
+      process.env.PATH = originalPath;
+      if (originalSealed === undefined) delete process.env.OMB_TEST_SEALED_PATH;
+      else process.env.OMB_TEST_SEALED_PATH = originalSealed;
+      if (originalExtra === undefined) delete process.env.OMB_EXTRA_PATH;
+      else process.env.OMB_EXTRA_PATH = originalExtra;
+      resetPathCacheForTests();
+    }
+  });
+
   it("creates instances concurrently while keeping config order and failure isolation", async () => {
     const first = makeFakeDriver({ kind: "first" });
     const second = makeFakeDriver({ kind: "second" });
