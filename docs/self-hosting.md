@@ -220,7 +220,7 @@ That uses the image CI publishes on every `main` push
 To build from your checkout instead: `docker compose up -d --build`.
 
 The OCI Compose deployment uses host agent CLIs over ACP.
-Its Compose file mounts the host's agent runtime directories read-only and passes the mounted shim and bin directories through `OMB_EXTRA_PATH`, so the server can discover the host agents without embedding their CLIs in the image.
+`deploy/omb/up.sh` generates and applies a temporary Compose override that mounts the host's agent runtime directories and passes the mounted shim and bin directories through `OMB_EXTRA_PATH`, so the server can discover the host agents without embedding their CLIs in the image. Running `deploy/omb/compose.yaml` directly without `up.sh` does not include those host-agent mounts.
 
 For the OCI deployment, see the host source variables documented in [`deploy/omb/README.md`](../deploy/omb/README.md).
 `up.sh` defaults them to the host's `~/.local` runtime directories; setting an individual source to an empty value omits that bind mount.
