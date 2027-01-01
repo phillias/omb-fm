@@ -21,10 +21,41 @@ if ! source "$HOME/.agents/keys/load-keys.sh" >/dev/null 2>&1; then
 fi
 
 runtime_env=$(mktemp "${TMPDIR:-/tmp}/openmausbot-env.XXXXXX")
+mounts_override=$(mktemp "${TMPDIR:-/tmp}/openmausbot-mounts.XXXXXX.yaml")
 cleanup() {
   rm -f "$runtime_env"
+  rm -f "$mounts_override"
 }
 trap cleanup EXIT
+
+if [[ ! -v OMB_MISE_INSTALLS_DIR ]]; then OMB_MISE_INSTALLS_DIR="$HOME/.local/share/mise/installs"; fi
+if [[ ! -v OMB_MISE_SHIMS_DIR ]]; then OMB_MISE_SHIMS_DIR="$HOME/.local/share/mise/shims"; fi
+if [[ ! -v OMB_OPENCODE_DATA_DIR ]]; then OMB_OPENCODE_DATA_DIR="$HOME/.local/share/opencode"; fi
+if [[ ! -v OMB_OPENCODE_CONFIG_DIR ]]; then OMB_OPENCODE_CONFIG_DIR="$HOME/.config/opencode"; fi
+if [[ ! -v OMB_LOCAL_BIN_DIR ]]; then OMB_LOCAL_BIN_DIR="$HOME/.local/bin"; fi
+export OMB_MISE_INSTALLS_DIR OMB_MISE_SHIMS_DIR OMB_OPENCODE_DATA_DIR OMB_OPENCODE_CONFIG_DIR OMB_LOCAL_BIN_DIR
+
+yaml_quote() {
+  printf "'%s'" "${1//\'/\'\'}"
+}
+
+add_mount() {
+  local source=$1 target=$2 read_only=$3
+  [[ -n "$source" ]] || return 0
+  {
+    printf '      - type: bind\n'
+    printf '        source: '; yaml_quote "$source"; printf '\n'
+    printf '        target: '; yaml_quote "$target"; printf '\n'
+    if [[ "$read_only" == 1 ]]; then printf '        read_only: true\n'; fi
+  } >>"$mounts_override"
+}
+
+printf 'services:\n  omb:\n    volumes:\n' >"$mounts_override"
+add_mount "$OMB_MISE_INSTALLS_DIR" "${OMB_MISE_INSTALLS_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/share/mise/installs}" 1
+add_mount "$OMB_MISE_SHIMS_DIR" "${OMB_MISE_SHIMS_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/share/mise/shims}" 1
+add_mount "$OMB_OPENCODE_DATA_DIR" "${OMB_OPENCODE_DATA_MOUNT:-/data/.local/share/opencode}" 0
+add_mount "$OMB_OPENCODE_CONFIG_DIR" "${OMB_OPENCODE_CONFIG_MOUNT:-/data/.config/opencode}" 1
+add_mount "$OMB_LOCAL_BIN_DIR" "${OMB_LOCAL_BIN_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/bin}" 1
 
 write_credential() {
   local key=$1 value=$2
@@ -59,6 +90,7 @@ done < <(env -0)
 cd "$(dirname "$0")/../.."
 export OMB_RUNTIME_ENV_FILE="$runtime_env"
 compose=(docker compose -f deploy/omb/compose.yaml)
+compose+=( -f "$mounts_override" )
 if [[ "${OMB_BUILD:-0}" == 1 ]]; then
   "${compose[@]}" up -d --build
 else

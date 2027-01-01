@@ -21,9 +21,17 @@ The default image is
 `ghcr.io/phillias/omb-fm:latest`, published by the repository's
 GitHub Actions workflow for pushes to `main` and version tags. Local builds use
 the repository `Dockerfile` for the host architecture. Engine CLIs are not
-baked into the default image: HOST agents connect over ACP. To opt into a
-space-separated set of engine packages, set `ENGINES` before starting with
-`OMB_BUILD=1`.
+baked into the default image: host agents connect over ACP through runtime mounts prepared by `up.sh`.
+
+`up.sh` defaults `OMB_MISE_INSTALLS_DIR`, `OMB_MISE_SHIMS_DIR`, `OMB_OPENCODE_DATA_DIR`, `OMB_OPENCODE_CONFIG_DIR`, and `OMB_LOCAL_BIN_DIR` to the host's standard runtime directories under `~/.local` (and `~/.config/opencode` for `OMB_OPENCODE_CONFIG_DIR`). Set any of these variables to an empty value to omit that mount.
+Each mount destination can also be changed with its matching `*_MOUNT` variable.
+`OMB_AGENT_MOUNT_ROOT` defaults to the host's `$HOME` so mise shims that point at the host's absolute `.local/bin/mise` path remain runnable in the container.
+
+The shim and local-bin mount destinations are supplied to the server through `OMB_EXTRA_PATH`, ahead of the container PATH.
+Set `OMB_EXTRA_PATH` yourself only when replacing that default, and include the mounted shim and bin destinations in the replacement value.
+
+To opt into the image's npm engine fallback, set `ENGINES` to a space-separated list of packages and start with `OMB_BUILD=1`.
+At runtime, Settings → Engines can also install npm engines into `/data/tools/npm`, which remains the app-managed path ahead of other engines.
 
 `OMB_DATA_DIR` is mounted at `/data/.openmausbot`, so the existing host state
 remains the server data directory. The separate `/data` volume holds container

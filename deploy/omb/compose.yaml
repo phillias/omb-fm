@@ -33,6 +33,7 @@ services:
       OMB_WEBHOOK_PUBLIC_URL: https://omb.phillias.cc
       # pairing links for remote clients point here
       OMB_PUBLIC_URL: https://omb.phillias.cc
+      OMB_EXTRA_PATH: ${OMB_EXTRA_PATH:-${OMB_MISE_SHIMS_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/share/mise/shims}:${OMB_LOCAL_BIN_MOUNT:-${OMB_AGENT_MOUNT_ROOT:-${HOME:-/host-agent}}/.local/bin}}
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8799/api/health | grep -q openmausbot"]
       interval: 30s
