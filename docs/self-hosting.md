@@ -222,8 +222,9 @@ To build from your checkout instead: `docker compose up -d --build`.
 The OCI Compose deployment uses host agent CLIs over ACP.
 Its Compose file mounts the host's agent runtime directories read-only and passes the mounted shim and bin directories through `OMB_EXTRA_PATH`, so the server can discover the host agents without embedding their CLIs in the image.
 
-For the OCI deployment, set the host source variables documented in [`deploy/omb/README.md`](../deploy/omb/README.md).
-The mount source variables are individually optional and default to `/dev/null` when the corresponding host directory is absent.
+For the OCI deployment, see the host source variables documented in [`deploy/omb/README.md`](../deploy/omb/README.md).
+`up.sh` defaults them to the host's `~/.local` runtime directories; setting an individual source to an empty value omits that bind mount.
+The generated override makes the OpenCode data mount writable for state, logs, and auth refresh; the other host runtime mounts are read-only.
 The `OMB_EXTRA_PATH` value in Compose points at the container-side mount destinations and can be overridden when additional paths are needed.
 
 Then mint a pairing code for your first device:

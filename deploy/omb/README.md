@@ -21,10 +21,9 @@ The default image is
 `ghcr.io/phillias/omb-fm:latest`, published by the repository's
 GitHub Actions workflow for pushes to `main` and version tags. Local builds use
 the repository `Dockerfile` for the host architecture. Engine CLIs are not
-baked into the default image: host agents connect over ACP through the read-only runtime mounts in `compose.yaml`.
+baked into the default image: host agents connect over ACP through runtime mounts prepared by `up.sh`.
 
-The default mount sources are disabled with `/dev/null`, so hosts without mise or OpenCode still validate and start the deployment.
-Set `OMB_MISE_INSTALLS_DIR`, `OMB_MISE_SHIMS_DIR`, `OMB_OPENCODE_DATA_DIR`, `OMB_OPENCODE_CONFIG_DIR`, and `OMB_LOCAL_BIN_DIR` to the corresponding host directories when they exist.
+`up.sh` defaults `OMB_MISE_INSTALLS_DIR`, `OMB_MISE_SHIMS_DIR`, `OMB_OPENCODE_DATA_DIR`, `OMB_OPENCODE_CONFIG_DIR`, and `OMB_LOCAL_BIN_DIR` to the corresponding `~/.local` host directories. Set any of these variables to an empty value to omit that mount.
 Each mount destination can also be changed with its matching `*_MOUNT` variable.
 `OMB_AGENT_MOUNT_ROOT` defaults to the host's `$HOME` so mise shims that point at the host's absolute `.local/bin/mise` path remain runnable in the container.
 
