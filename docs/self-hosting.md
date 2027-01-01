@@ -223,7 +223,7 @@ The OCI Compose deployment uses host agent CLIs over ACP.
 `deploy/omb/up.sh` generates and applies a temporary Compose override that mounts the host's agent runtime directories and passes the mounted shim and bin directories through `OMB_EXTRA_PATH`, so the server can discover the host agents without embedding their CLIs in the image. Running `deploy/omb/compose.yaml` directly without `up.sh` does not include those host-agent mounts.
 
 For the OCI deployment, see the host source variables documented in [`deploy/omb/README.md`](../deploy/omb/README.md).
-`up.sh` defaults them to the host's `~/.local` runtime directories; setting an individual source to an empty value omits that bind mount.
+`up.sh` defaults them to the host's standard runtime directories; setting an individual source to an empty value omits that bind mount.
 The generated override makes the OpenCode data mount writable for state, logs, and auth refresh; the other host runtime mounts are read-only.
 The `OMB_EXTRA_PATH` value in Compose points at the container-side mount destinations and can be overridden when additional paths are needed.
 
