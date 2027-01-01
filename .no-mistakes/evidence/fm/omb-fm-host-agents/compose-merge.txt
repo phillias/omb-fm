@@ -1,0 +1,76 @@
+=== generated defaults override ===
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/installs'
+        target: '/tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/shims'
+        target: '/tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home-defaults/.local/share/opencode'
+        target: '/data/.local/share/opencode'
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home-defaults/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home-defaults/.local/bin'
+        target: '/tmp/omb-validate.0pYFMj/home-defaults/.local/bin'
+        read_only: true
+
+=== docker compose config (defaults override merged) ===
+rc=0
+OK - merged config rendered
+OMB_EXTRA_PATH: /tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/shims:/tmp/omb-validate.0pYFMj/home-defaults/.local/bin
+volume_count: 7
+  target=/data source=data read_only=None
+  target=None source=None read_only=None
+  target=/tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/installs source=/tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/installs read_only=True
+  target=/tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/shims source=/tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/shims read_only=True
+  target=/data/.local/share/opencode source=/tmp/omb-validate.0pYFMj/home-defaults/.local/share/opencode read_only=None
+  target=/data/.config/opencode source=/tmp/omb-validate.0pYFMj/home-defaults/.config/opencode read_only=True
+  target=/tmp/omb-validate.0pYFMj/home-defaults/.local/bin source=/tmp/omb-validate.0pYFMj/home-defaults/.local/bin read_only=True
+=== adversarial override (source path with single quote) ===
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home with ''quote/.local/share/mise/installs'
+        target: '/tmp/omb-validate.0pYFMj/home with ''quote/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home with ''quote/.local/share/mise/shims'
+        target: '/tmp/omb-validate.0pYFMj/home with ''quote/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home with ''quote/.local/share/opencode'
+        target: '/data/.local/share/opencode'
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home with ''quote/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-validate.0pYFMj/home with ''quote/.local/bin'
+        target: '/tmp/omb-validate.0pYFMj/home with ''quote/.local/bin'
+        read_only: true
+
+=== docker compose config (quote override merged) ===
+rc=0
+OK - quoted-source override parsed and merged
+volume_count: 7
+  source= data
+  source= None
+  source= /tmp/omb-validate.0pYFMj/home with 'quote/.local/share/mise/installs
+  source= /tmp/omb-validate.0pYFMj/home with 'quote/.local/share/mise/shims
+  source= /tmp/omb-validate.0pYFMj/home with 'quote/.local/share/opencode
+  source= /tmp/omb-validate.0pYFMj/home with 'quote/.config/opencode
+  source= /tmp/omb-validate.0pYFMj/home with 'quote/.local/bin
+=== OMB_EXTRA_PATH default (no override, HOME set) ===
+rc=0
+OMB_EXTRA_PATH_default: /tmp/omb-validate.0pYFMj/home-defaults/.local/share/mise/shims:/tmp/omb-validate.0pYFMj/home-defaults/.local/bin
+=== OMB_EXTRA_PATH explicit override ===
+OMB_EXTRA_PATH_explicit: /custom/agent/path

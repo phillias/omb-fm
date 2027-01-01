@@ -1,0 +1,300 @@
+case=defaults rc=0
+case=omit-config rc=0
+case=omit-two rc=0
+case=custom-mounts rc=0
+case=custom-sources rc=0
+==== RESULTS ====
+######## CASE defaults ########
+--- stdout ---
+--- stderr ---
+--- capture (override YAML) ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.WSewc3.yaml pull omb
+
+--- begin override -f /tmp/openmausbot-mounts.WSewc3.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/mise/installs'
+        target: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/mise/shims'
+        target: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/opencode'
+        target: '/data/.local/share/opencode'
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.local/bin'
+        target: '/tmp/omb-up-drive.kgGpiC/defaults/.local/bin'
+        read_only: true
+
+--- end override ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.WSewc3.yaml up -d
+
+--- begin override -f /tmp/openmausbot-mounts.WSewc3.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/mise/installs'
+        target: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/mise/shims'
+        target: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.local/share/opencode'
+        target: '/data/.local/share/opencode'
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/defaults/.local/bin'
+        target: '/tmp/omb-up-drive.kgGpiC/defaults/.local/bin'
+        read_only: true
+
+--- end override ---
+
+######## CASE omit-config ########
+--- stdout ---
+--- stderr ---
+--- capture (override YAML) ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.Ltn0ta.yaml pull omb
+
+--- begin override -f /tmp/openmausbot-mounts.Ltn0ta.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/mise/installs'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/mise/shims'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/opencode'
+        target: '/data/.local/share/opencode'
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/bin'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/bin'
+        read_only: true
+
+--- end override ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.Ltn0ta.yaml up -d
+
+--- begin override -f /tmp/openmausbot-mounts.Ltn0ta.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/mise/installs'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/mise/shims'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/share/opencode'
+        target: '/data/.local/share/opencode'
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/bin'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-config/.local/bin'
+        read_only: true
+
+--- end override ---
+
+######## CASE omit-two ########
+--- stdout ---
+--- stderr ---
+--- capture (override YAML) ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.g1bwXy.yaml pull omb
+
+--- begin override -f /tmp/openmausbot-mounts.g1bwXy.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-two/.local/share/mise/installs'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-two/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-two/.local/share/mise/shims'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-two/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-two/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+
+--- end override ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.g1bwXy.yaml up -d
+
+--- begin override -f /tmp/openmausbot-mounts.g1bwXy.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-two/.local/share/mise/installs'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-two/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-two/.local/share/mise/shims'
+        target: '/tmp/omb-up-drive.kgGpiC/omit-two/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/omit-two/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+
+--- end override ---
+
+######## CASE custom-mounts ########
+--- stdout ---
+--- stderr ---
+--- capture (override YAML) ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.PEgnKc.yaml pull omb
+
+--- begin override -f /tmp/openmausbot-mounts.PEgnKc.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.local/share/mise/installs'
+        target: '/custom/root/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.local/share/mise/shims'
+        target: '/custom/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.local/share/opencode'
+        target: '/data/custom/oc'
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.local/bin'
+        target: '/custom/root/.local/bin'
+        read_only: true
+
+--- end override ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.PEgnKc.yaml up -d
+
+--- begin override -f /tmp/openmausbot-mounts.PEgnKc.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.local/share/mise/installs'
+        target: '/custom/root/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.local/share/mise/shims'
+        target: '/custom/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.local/share/opencode'
+        target: '/data/custom/oc'
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-mounts/.local/bin'
+        target: '/custom/root/.local/bin'
+        read_only: true
+
+--- end override ---
+
+######## CASE custom-sources ########
+--- stdout ---
+--- stderr ---
+--- capture (override YAML) ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.JBWobw.yaml pull omb
+
+--- begin override -f /tmp/openmausbot-mounts.JBWobw.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/alt-mise-installs'
+        target: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/alt-mise-shims'
+        target: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/share/opencode'
+        target: '/data/.local/share/opencode'
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-sources/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/bin'
+        target: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/bin'
+        read_only: true
+
+--- end override ---
+
+=== docker invocation (pid $$) ===
+argv: compose -f deploy/omb/compose.yaml -f /tmp/openmausbot-mounts.JBWobw.yaml up -d
+
+--- begin override -f /tmp/openmausbot-mounts.JBWobw.yaml ---
+services:
+  omb:
+    volumes:
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/alt-mise-installs'
+        target: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/share/mise/installs'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/alt-mise-shims'
+        target: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/share/mise/shims'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/share/opencode'
+        target: '/data/.local/share/opencode'
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-sources/.config/opencode'
+        target: '/data/.config/opencode'
+        read_only: true
+      - type: bind
+        source: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/bin'
+        target: '/tmp/omb-up-drive.kgGpiC/custom-sources/.local/bin'
+        read_only: true
+
+--- end override ---
+
+TMP=/tmp/omb-up-drive.kgGpiC

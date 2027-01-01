@@ -1,0 +1,33 @@
+### HOST runtime (process not in a container) ###
+
+=== no npm fallback (npm absent) ===
+state: unavailable
+cliDefault: pi
+cliCandidates: []
+reason: Host CLI `pi` is not visible to this server process, and no npm install fallback is available. Mount the host agent runtime through OMB_EXTRA_PATH.
+
+=== npm fallback present (fake npm on PATH) ===
+state: unavailable
+cliDefault: pi
+cliCandidates: []
+reason: Host CLI `pi` is not visible to this server process. Mount the host agent runtime through OMB_EXTRA_PATH or install @earendil-works/pi-coding-agent into DATA_DIR/tools/npm.
+runtime_visibility: to this server process
+
+ALL ASSERTIONS PASSED
+
+### CONTAINER runtime (node:24-bookworm, /.dockerenv present) ###
+
+=== no npm fallback (npm absent) ===
+state: unavailable
+cliDefault: pi
+cliCandidates: []
+reason: Host CLI `pi` is not visible from this container, and no npm install fallback is available. Mount the host agent runtime through OMB_EXTRA_PATH.
+
+=== npm fallback present (fake npm on PATH) ===
+state: unavailable
+cliDefault: pi
+cliCandidates: []
+reason: Host CLI `pi` is not visible from this container. Mount the host agent runtime through OMB_EXTRA_PATH or install @earendil-works/pi-coding-agent into DATA_DIR/tools/npm.
+runtime_visibility: from this container
+
+ALL ASSERTIONS PASSED
