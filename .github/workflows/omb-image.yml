@@ -13,23 +13,23 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
+      - uses: chainguard-actions/docker-setup-qemu-action@d40f3f46f039b23a2d9d13c16b9aee07ad52e5b2 # v3
+      - uses: chainguard-actions/docker-setup-buildx-action@163a9b434d1e750d3a804ca3c68157bace268a15 # v4.3.0
+      - uses: chainguard-actions/docker-login-action@6e8bb6f7c197404fbd20136271bdf5ccd7e68cdf # v4.6.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302
+        uses: chainguard-actions/docker-metadata-action@f00cce7d85a292451bbab8346cddfdfb3a7b0ea4 # v6.2.0
         with:
           images: ghcr.io/phillias/omb-fm
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=tag
             type=sha,format=long
-      - uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
+      - uses: chainguard-actions/docker-build-push-action@92e564eea656b5d621a7a6d68fd62280a444273f # v7.3.0
         with:
           context: .
           platforms: linux/arm64

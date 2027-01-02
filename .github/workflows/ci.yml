@@ -52,14 +52,14 @@ jobs:
       runtime: ${{ steps.scope.outputs.runtime }}
       vitest_os: ${{ steps.scope.outputs.vitest_os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
         with:
           # Full history lets PR selection use the merge base, including deletes
           # and both sides of renames, without GitHub's changed-file page limit.
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -107,9 +107,9 @@ jobs:
     # platforms get 45.
     timeout-minutes: ${{ matrix.os == 'ubuntu-latest' && 30 || 45 }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -153,9 +153,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -179,7 +179,7 @@ jobs:
           printf '%s\n' "$output"
           printf '%s\n' "$output" | grep -q "live tier skipped"
       - name: Upload eval run reports on failure
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: chainguard-actions/actions-upload-artifact@7d21b863ba4fc97f698d6c451875ee6cf043953a # v7.0.1
         if: failure()
         with:
           name: behavior-evals-reports-${{ github.sha }}-${{ github.run_attempt }}
@@ -201,9 +201,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -220,9 +220,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -242,9 +242,9 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -298,10 +298,10 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
       - name: Install and reuse the pinned connector in an isolated fixture
@@ -323,9 +323,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -353,11 +353,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -390,13 +390,13 @@ jobs:
             echo "::warning title=Composio broker not deployed::CLOUDFLARE_API_TOKEN is not set, so the broker Worker was not deployed."
           fi
       - if: steps.token.outputs.present == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
         with:
           persist-credentials: false
       - if: steps.token.outputs.present == 'true'
-        uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
       - if: steps.token.outputs.present == 'true'
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -424,11 +424,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -445,7 +445,7 @@ jobs:
           OMB_UI_EVIDENCE_DIR: .omb-scratch/verify-evidence
         run: pnpm exec vitest run scripts/testing/control-omb-ui.e2e.test.ts scripts/testing/bot-tools-ui.e2e.test.ts scripts/testing/thinking-timer-ui.e2e.test.ts scripts/testing/team-share-ui.e2e.test.ts scripts/testing/org-library-ui.e2e.test.ts scripts/testing/presets-ui.e2e.test.ts scripts/testing/browser-evidence.e2e.test.ts
       - name: Upload the renderer screenshot
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: chainguard-actions/actions-upload-artifact@7d21b863ba4fc97f698d6c451875ee6cf043953a # v7.0.1
         if: always()
         with:
           name: control-omb-ui-chat-screenshot
@@ -474,11 +474,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -498,11 +498,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
@@ -549,7 +549,7 @@ jobs:
         if: always()
         run: sudo dpkg --purge openmausbot || true
       - name: Upload smoke diagnostics on failure
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: chainguard-actions/actions-upload-artifact@7d21b863ba4fc97f698d6c451875ee6cf043953a # v7.0.1
         if: failure()
         with:
           name: openmausbot-ubuntu-smoke-diagnostics
@@ -578,11 +578,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: chainguard-actions/pnpm-action-setup@c8e003460f6b3bcdbe32d999e05dbe779ecd6558 # v6.0.10
+      - uses: chainguard-actions/actions-setup-node@1d5fee33ff60d674d937b3414dc7e07c1954cac5 # v7.0.0
         with:
           node-version: 24
           cache: pnpm
